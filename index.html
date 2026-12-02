@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light" data-gate-open="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#FF7A59" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>AruKecil</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+  </noscript>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("arukecil_theme_v1");
+        if (t === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          var mt = document.getElementById("meta-theme-color");
+          if (mt) mt.setAttribute("content", "#1E1E2A");
+        }
+        var pw = localStorage.getItem("arukecil_pw_v1");
+        var un = localStorage.getItem("arukecil_unlocked_v1");
+        if (pw && un === "1") {
+          document.documentElement.setAttribute("data-gate-open", "0");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-screen="home">
+  <a href="#main-content" class="skip-link">Langsung ke isi utama</a>
+
+  <!-- Local Password Gate -->
+  <section class="lock-gate" id="lock-gate" aria-labelledby="lock-title">
+    <div class="lock-card" id="lock-card">
+      <div class="lock-brand">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <div>
+          <h1 id="lock-title">AruKecil</h1>
+          <p class="lock-sub" id="lock-desc">Atur password lokal untuk membuka catatan anak.</p>
+        </div>
+      </div>
+
+      <form id="lock-form" novalidate style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label for="lock-pw" id="lock-pw-label">Buat password (min. 4 karakter)</label>
+          <div class="pw-input-wrap">
+            <input id="lock-pw" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" class="pw-eye-btn" id="btn-toggle-pw-vis" aria-label="Tampilkan password" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field" id="lock-confirm-wrap">
+          <label for="lock-pw-confirm">Ulangi password</label>
+          <input id="lock-pw-confirm" name="confirmPassword" type="password" autocomplete="new-password">
+        </div>
+
+        <p class="field-error" id="lock-error" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-primary" id="lock-submit">Simpan dan buka</button>
+      </form>
+
+      <p class="lock-note">
+        Password ini hanya kunci layar lokal di perangkat ini (hash SHA-256), bukan enkripsi isi database browser. Sesudah masuk sekali di perangkat ini, layar tidak akan meminta ulang kecuali Anda menekan Kunci.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main App Shell -->
+  <div class="app-shell" id="app-shell" hidden>
+    <div class="update-banner" id="update-banner" role="status" hidden>
+      <span class="banner-text">Pembaruan AruKecil siap dipakai.</span>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-apply-update">Muat ulang</button>
+    </div>
+
+    <div class="demo-banner" id="demo-banner" role="status" hidden>
+      <span class="banner-text">Data contoh aktif. Data ini bukan data anak asli.</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-demo">Hapus data contoh</button>
+    </div>
+
+    <!-- Sticky Top Header -->
+    <header class="app-header">
+      <div class="header-row">
+        <button type="button" class="brand-btn" data-go-screen="home" aria-label="Ke Beranda AruKecil">
+          <span class="brand-mark" id="header-initial" aria-hidden="true">A</span>
+          <span class="brand-text">
+            <span class="brand-name">AruKecil</span>
+            <span class="brand-sub" id="header-screen-label">Beranda</span>
+          </span>
+        </button>
+        <div class="header-actions">
+          <button type="button" class="icon-action" id="btn-profile" data-go-screen="profile" aria-label="Buka profil dan pengaturan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5 8-5s6.2 1.4 8 5"/></svg>
+            <span>Profil</span>
+          </button>
+          <button type="button" class="icon-action theme-toggle" id="btn-theme" aria-label="Ganti tema" title="Ganti ke tema gelap" aria-pressed="false">
+            <svg class="theme-icon theme-icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></svg>
+            <svg class="theme-icon theme-icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary 5-menu navigation (floating pill bar on mobile, sticky top bar on desktop) -->
+    <nav class="main-nav" id="main-nav" aria-label="Menu utama">
+      <div class="nav-list" id="nav-list" data-has-active="true">
+        <span class="nav-active-bg" aria-hidden="true"></span>
+        <button type="button" class="nav-item" data-go-screen="home" aria-current="page">
+          <span class="nav-pill" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>
+          </span>
+          <span>Beranda</span>
+        </button>
+        <button type="button" class="nav-item" data-go-screen="growth">
+          <span class="nav-pill" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="m5 15 4.5-4.5 3.5 2.5L19 6"/><path d="M15 6h4v4"/></svg>
+          </span>
+          <span>Tumbuh</span>
+        </button>
+        <button type="button" class="nav-item" data-go-screen="milestones">
+          <span class="nav-pill" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.3 2.3L15.5 9.5"/></svg>
+          </span>
+          <span>Kembang</span>
+        </button>
+        <button type="button" class="nav-item" data-go-screen="immunization" aria-label="Sehat dan imunisasi">
+          <span class="nav-pill" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="M12 9v6M9 12h6"/></svg>
+          </span>
+          <span>Sehat</span>
+        </button>
+        <button type="button" class="nav-item" data-go-screen="memories">
+          <span class="nav-pill" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 15-4.5-4.5L9 18"/></svg>
+          </span>
+          <span>Memori</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Screens -->
+    <main id="main-content" class="main-content" tabindex="-1">
+      <!-- SCREEN 1: BERANDA (Coral) -->
+      <section class="screen" id="screen-home" aria-labelledby="h1-home">
+        <div class="screen-stack">
+          <article class="card hero-card stagger-item" style="--stagger-i:0" id="home-hero-card"></article>
+
+          <div class="stagger-item" style="--stagger-i:1">
+            <div class="section-head">
+              <h2>Catat cepat</h2>
+              <span class="section-note">Satu ketuk dari beranda</span>
+            </div>
+            <div class="quick-grid">
+              <button type="button" class="quick-btn" data-open-log="growth">+ Ukur</button>
+              <button type="button" class="quick-btn" data-open-log="milestone">+ Milestone</button>
+              <button type="button" class="quick-btn" data-open-log="health">+ Sehat</button>
+              <button type="button" class="quick-btn" data-open-log="memory">+ Momen</button>
+            </div>
+          </div>
+
+          <div class="stagger-item" style="--stagger-i:2">
+            <div class="section-head">
+              <h2>Ringkasan</h2>
+              <span class="section-note">Ketuk kartu untuk detail</span>
+            </div>
+            <div class="summary-grid" id="home-summary-grid"></div>
+          </div>
+
+          <div class="stagger-item" style="--stagger-i:3" id="home-daily-wrap"></div>
+
+          <div class="stagger-item" style="--stagger-i:4">
+            <div class="section-head">
+              <h2>Berikutnya</h2>
+              <span class="section-note">Referensi jadwal &amp; catatan</span>
+            </div>
+            <div class="agenda-list" id="home-agenda"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: TUMBUH (Teal) -->
+      <section class="screen" id="screen-growth" aria-labelledby="h1-growth" hidden>
+        <div class="screen-stack">
+          <div class="screen-head stagger-item" style="--stagger-i:0">
+            <div>
+              <h1 id="h1-growth">Pertumbuhan</h1>
+              <p class="screen-sub">Kurva BB dan TB terhadap pita referensi WHO (bukan alat diagnosis).</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-open-log="growth">+ Catat ukur</button>
+          </div>
+
+          <div class="card chart-card stagger-item" style="--stagger-i:1">
+            <div class="segment" role="tablist" aria-label="Pilih grafik pertumbuhan">
+              <button type="button" class="segment-btn" role="tab" id="tab-bb" data-chart-metric="weight" aria-selected="true">Berat badan (kg)</button>
+              <button type="button" class="segment-btn" role="tab" id="tab-tb" data-chart-metric="height" aria-selected="false">Tinggi badan (cm)</button>
+            </div>
+
+            <div id="growth-chart-wrap" aria-live="polite"></div>
+
+            <div class="chart-legend" id="growth-legend" aria-label="Keterangan grafik">
+              <span class="legend-item"><span class="legend-swatch legend-line" aria-hidden="true"></span>Catatan anak</span>
+              <span class="legend-item"><span class="legend-swatch legend-band" aria-hidden="true"></span>Pita WHO -2 SD s/d +2 SD</span>
+              <span class="legend-item"><span class="legend-swatch legend-median" aria-hidden="true"></span>Median WHO</span>
+            </div>
+
+            <div class="chart-readout" id="growth-readout" aria-live="polite"></div>
+          </div>
+
+          <div class="metrics-strip stagger-item" style="--stagger-i:2" id="growth-latest-strip"></div>
+
+          <div class="stagger-item" style="--stagger-i:3">
+            <div class="section-head">
+              <h2>Riwayat pengukuran</h2>
+              <button type="button" class="btn btn-quiet btn-sm" id="btn-growth-summary">Ringkasan dokter</button>
+            </div>
+            <div class="history-list" id="growth-history"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: KEMBANG & STIMULASI (Sunny) -->
+      <section class="screen" id="screen-milestones" aria-labelledby="h1-milestones" hidden>
+        <div class="screen-stack">
+          <div class="screen-head stagger-item" style="--stagger-i:0">
+            <div>
+              <h1 id="h1-milestones">Perkembangan</h1>
+              <p class="screen-sub">Checklist milestone CDC/KPSP dan ide stimulasi rumah.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-open-log="milestone">+ Catat milestone</button>
+          </div>
+
+          <div class="segment stagger-item" style="--stagger-i:1" role="tablist" aria-label="Mode perkembangan">
+            <button type="button" class="segment-btn" role="tab" data-kembang-tab="milestone" aria-selected="true">Milestone</button>
+            <button type="button" class="segment-btn" role="tab" data-kembang-tab="stimulasi" aria-selected="false">Ide stimulasi</button>
+          </div>
+
+          <div id="kembang-milestone-panel" class="screen-stack">
+            <div class="segment-scroll stagger-item" style="--stagger-i:2" role="group" aria-label="Rentang usia milestone" id="ms-age-band-bar"></div>
+
+            <div class="card stagger-item" style="--stagger-i:3" id="milestone-progress-card"></div>
+
+            <div class="chip-row stagger-item" style="--stagger-i:4" role="group" aria-label="Filter domain perkembangan">
+              <button type="button" class="filter-pill" data-domain-filter="all" aria-pressed="true">Semua</button>
+              <button type="button" class="filter-pill" data-domain-filter="motorik-kasar" aria-pressed="false">Motorik kasar</button>
+              <button type="button" class="filter-pill" data-domain-filter="motorik-halus" aria-pressed="false">Motorik halus</button>
+              <button type="button" class="filter-pill" data-domain-filter="bahasa" aria-pressed="false">Bahasa</button>
+              <button type="button" class="filter-pill" data-domain-filter="sosial" aria-pressed="false">Sosial</button>
+            </div>
+
+            <div class="milestone-list stagger-item" style="--stagger-i:5" id="milestone-list" aria-live="polite"></div>
+
+            <p class="notice-box">
+              Daftar ini mengacu pada referensi umum CDC dan KPSP Kemenkes, bukan alat diagnosis. Ketuk tombol status untuk menandai Belum, Mulai, atau Bisa. Jika ada tanda yang meragukan, tanyakan ke dokter anak.
+            </p>
+          </div>
+
+          <div id="kembang-stimulasi-panel" class="screen-stack" hidden>
+            <div class="segment-scroll" role="group" aria-label="Rentang usia stimulasi" id="stim-age-band-bar"></div>
+            <div class="chip-row" role="group" aria-label="Filter domain stimulasi">
+              <button type="button" class="filter-pill" data-stim-domain="all" aria-pressed="true">Semua</button>
+              <button type="button" class="filter-pill" data-stim-domain="motorik-kasar" aria-pressed="false">Motorik kasar</button>
+              <button type="button" class="filter-pill" data-stim-domain="motorik-halus" aria-pressed="false">Motorik halus</button>
+              <button type="button" class="filter-pill" data-stim-domain="bahasa" aria-pressed="false">Bahasa</button>
+              <button type="button" class="filter-pill" data-stim-domain="sosial" aria-pressed="false">Sosial</button>
+            </div>
+            <div class="milestone-list" id="stimulation-list" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: SEHAT & IMUNISASI (Lavender) -->
+      <section class="screen" id="screen-immunization" aria-labelledby="h1-immunization" hidden>
+        <div class="screen-stack">
+          <div class="screen-head stagger-item" style="--stagger-i:0">
+            <div>
+              <h1 id="h1-immunization">Imunisasi dan sehat</h1>
+              <p class="screen-sub">Checklist jadwal IDAI/Buku KIA, log sakit, gigi, dan kontrol.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-open-log="health">+ Catat sehat</button>
+          </div>
+
+          <div class="segment segment-3 stagger-item" style="--stagger-i:1" role="tablist" aria-label="Pilih tampilan sehat">
+            <button type="button" class="segment-btn" role="tab" data-health-tab="vaccines" aria-selected="true">Imunisasi</button>
+            <button type="button" class="segment-btn" role="tab" data-health-tab="sicklog" aria-selected="false">Sakit &amp; obat</button>
+            <button type="button" class="segment-btn" role="tab" data-health-tab="teeth" aria-selected="false">Gigi &amp; kontrol</button>
+          </div>
+
+          <div id="health-vaccines-panel" class="screen-stack">
+            <div class="card card-tinted stagger-item" style="--stagger-i:2" id="vaccine-spotlight"></div>
+
+            <div class="chip-row stagger-item" style="--stagger-i:3" role="group" aria-label="Filter status imunisasi">
+              <button type="button" class="filter-pill" data-vac-filter="all" aria-pressed="true">Semua</button>
+              <button type="button" class="filter-pill" data-vac-filter="next" aria-pressed="false">Berikutnya</button>
+              <button type="button" class="filter-pill" data-vac-filter="overdue" aria-pressed="false">Terlewat</button>
+              <button type="button" class="filter-pill" data-vac-filter="done" aria-pressed="false">Sudah</button>
+              <button type="button" class="filter-pill" data-vac-filter="pending" aria-pressed="false">Belum diisi</button>
+            </div>
+
+            <div id="vaccine-groups" class="screen-stack stagger-item" style="--stagger-i:4"></div>
+
+            <p class="notice-box">
+              Jadwal ini hanya referensi umum IDAI dan Kemenkes (Buku KIA). Status tidak diasumsikan lengkap secara otomatis sebelum diisi oleh orang tua.
+            </p>
+          </div>
+
+          <div id="health-sicklog-panel" class="screen-stack" hidden></div>
+          <div id="health-teeth-panel" class="screen-stack" hidden></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: MEMORI (Pink) -->
+      <section class="screen" id="screen-memories" aria-labelledby="h1-memories" hidden>
+        <div class="screen-stack">
+          <div class="screen-head stagger-item" style="--stagger-i:0">
+            <div>
+              <h1 id="h1-memories">Memori</h1>
+              <p class="screen-sub">Linimasa cerita kecil, foto lokal terkompres, dan momen pertama kali.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-open-log="memory">+ Tambah momen</button>
+          </div>
+
+          <div class="chip-row stagger-item" style="--stagger-i:1" role="group" aria-label="Filter momen">
+            <button type="button" class="filter-pill" data-mem-filter="all" aria-pressed="true">Semua momen</button>
+            <button type="button" class="filter-pill" data-mem-filter="first" aria-pressed="false">Pertama kali</button>
+          </div>
+
+          <div class="timeline stagger-item" style="--stagger-i:2" id="memories-timeline" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: HARIAN & KEBUTUHAN (Coral) -->
+      <section class="screen" id="screen-daily" aria-labelledby="h1-daily" hidden>
+        <div class="screen-stack">
+          <div class="screen-head stagger-item" style="--stagger-i:0">
+            <div>
+              <button type="button" class="btn btn-quiet btn-sm" data-go-screen="home" style="margin-bottom:8px;">Kembali ke Beranda</button>
+              <h1 id="h1-daily">Harian dan kebutuhan</h1>
+              <p class="screen-sub">Log ringan opsional (tidur, makan, toilet, screen time), stok, wishlist, dan ukuran.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-add-daily">+ Catat harian</button>
+          </div>
+
+          <div class="segment stagger-item" style="--stagger-i:1" role="tablist" aria-label="Bagian harian dan kebutuhan">
+            <button type="button" class="segment-btn" role="tab" data-daily-tab="logs" aria-selected="true">Log harian</button>
+            <button type="button" class="segment-btn" role="tab" data-daily-tab="needs" aria-selected="false">Stok, wishlist &amp; ukuran</button>
+          </div>
+
+          <div id="daily-logs-panel" class="screen-stack">
+            <div class="chip-row" role="group" aria-label="Filter kategori log harian">
+              <button type="button" class="filter-pill" data-daily-filter="all" aria-pressed="true">Semua</button>
+              <button type="button" class="filter-pill" data-daily-filter="tidur" aria-pressed="false">Tidur</button>
+              <button type="button" class="filter-pill" data-daily-filter="makan" aria-pressed="false">Makan</button>
+              <button type="button" class="filter-pill" data-daily-filter="toilet" aria-pressed="false">Toilet</button>
+              <button type="button" class="filter-pill" data-daily-filter="screen" aria-pressed="false">Screen time</button>
+              <button type="button" class="filter-pill" data-daily-filter="aktivitas" aria-pressed="false">Aktivitas</button>
+            </div>
+            <div class="history-list" id="daily-log-list" aria-live="polite"></div>
+          </div>
+
+          <div id="daily-needs-panel" class="screen-stack" hidden></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 7: PROFIL & PENGATURAN (Coral) -->
+      <section class="screen" id="screen-profile" aria-labelledby="h1-profile" hidden>
+        <div class="screen-stack">
+          <div class="screen-head stagger-item" style="--stagger-i:0">
+            <div>
+              <h1 id="h1-profile">Profil dan pengaturan</h1>
+              <p class="screen-sub">Identitas anak, kesehatan dasar, backup JSON, dan kunci layar.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-edit-profile">Ubah profil</button>
+          </div>
+
+          <article class="card stagger-item" style="--stagger-i:1">
+            <div class="profile-hero">
+              <div class="profile-avatar" id="profile-avatar-box" aria-hidden="true">A</div>
+              <div>
+                <h2 id="profile-display-name">Belum diisi</h2>
+                <p class="screen-sub" id="profile-fullname-sub">Nama anak belum diisi</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card stagger-item" style="--stagger-i:2">
+            <h2 style="margin-bottom: 12px;">Identitas dasar</h2>
+            <dl class="dl-list" id="profile-basic-list"></dl>
+          </article>
+
+          <article class="card stagger-item" style="--stagger-i:3">
+            <h2 style="margin-bottom: 12px;">Kesehatan dan darurat</h2>
+            <dl class="dl-list" id="profile-health-list"></dl>
+          </article>
+
+          <article class="card stagger-item" style="--stagger-i:4">
+            <h2 style="margin-bottom: 12px;">Kebiasaan dan ukuran</h2>
+            <dl class="dl-list" id="profile-notes-list"></dl>
+          </article>
+
+          <article class="card stagger-item" style="--stagger-i:5">
+            <h2 style="margin-bottom: 8px;">Ringkasan dokter dan backup</h2>
+            <p class="screen-sub" style="margin-bottom: 14px;">Semua catatan tersimpan lokal di browser perangkat ini. Ekspor JSON secara berkala sebagai cadangan pindah HP.</p>
+            <div class="chip-row">
+              <button type="button" class="btn btn-secondary" id="btn-open-doctor-summary">Ringkasan dokter (Cetak/PDF)</button>
+              <button type="button" class="btn btn-quiet" id="btn-export-json">Export JSON</button>
+              <button type="button" class="btn btn-quiet" id="btn-import-json">Import JSON</button>
+              <input type="file" id="import-file-input" accept="application/json,.json" hidden>
+            </div>
+          </article>
+
+          <article class="card stagger-item" style="--stagger-i:6">
+            <h2 style="margin-bottom: 8px;">Keamanan layar</h2>
+            <p class="screen-sub" style="margin-bottom: 14px;">Kunci hanya melindungi layar aplikasi di perangkat ini (hash SHA-256), bukan enkripsi isi IndexedDB.</p>
+            <div class="chip-row">
+              <button type="button" class="btn btn-secondary" id="btn-lock-now">Kunci sekarang</button>
+              <button type="button" class="btn btn-quiet" id="btn-change-pw">Ganti password</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2 style="margin-bottom: 8px;">Data contoh dan reset</h2>
+            <p class="screen-sub" style="margin-bottom: 14px;" id="pwa-status-text">Status PWA lokal: memeriksa...</p>
+            <div class="chip-row">
+              <button type="button" class="btn btn-secondary" id="btn-load-demo">Muat data contoh</button>
+              <button type="button" class="btn btn-danger" id="btn-reset-all">Hapus semua data</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      AruKecil PWA. Data tersimpan lokal di perangkat tanpa akun dan tanpa server.
+    </footer>
+  </div>
+
+  <!-- Global Quick Log FAB -->
+  <button type="button" class="fab" id="btn-fab" aria-label="Buka catat cepat" hidden>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+
+  <!-- Quick Log & Detail Modal Sheet -->
+  <dialog class="sheet" id="quick-log-dialog" aria-labelledby="quick-log-title">
+    <div class="sheet-inner">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="quick-log-title">Catat cepat</h2>
+        <button type="button" class="icon-action" data-close-dialog="quick-log-dialog" aria-label="Tutup jendela">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="chip-row" id="quick-log-tabs" role="tablist" aria-label="Jenis catatan cepat">
+          <button type="button" class="filter-pill" role="tab" data-log-tab="growth" aria-selected="true">Ukur</button>
+          <button type="button" class="filter-pill" role="tab" data-log-tab="milestone" aria-selected="false">Milestone</button>
+          <button type="button" class="filter-pill" role="tab" data-log-tab="health" aria-selected="false">Sehat</button>
+          <button type="button" class="filter-pill" role="tab" data-log-tab="memory" aria-selected="false">Momen</button>
+        </div>
+
+        <form id="quick-log-form" novalidate>
+          <div id="quick-log-fields"></div>
+          <p class="field-error" id="quick-log-error" role="alert" hidden></p>
+        </form>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="quick-log-dialog">Batal</button>
+        <button type="submit" form="quick-log-form" class="btn btn-primary" id="quick-log-submit">Simpan</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Edit Profile Dialog -->
+  <dialog class="sheet" id="profile-dialog" aria-labelledby="profile-dialog-title">
+    <div class="sheet-inner">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="profile-dialog-title">Profil anak</h2>
+        <button type="button" class="icon-action" data-close-dialog="profile-dialog" aria-label="Tutup ubah profil">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <form id="profile-form" class="form-grid" novalidate>
+          <div class="field field-full">
+            <label for="pf-photo">Foto anak (opsional, dikompres lokal)</label>
+            <div class="photo-preview-box">
+              <img id="pf-photo-preview" class="photo-preview-thumb" alt="Pratinjau foto profil" hidden>
+              <input id="pf-photo" name="photoFile" type="file" accept="image/*" style="flex:1;min-width:180px;">
+              <button type="button" class="btn btn-quiet btn-sm" id="btn-remove-pf-photo" hidden>Hapus foto</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pf-nick">Nama panggilan</label>
+            <input id="pf-nick" name="nickname" type="text" placeholder="Contoh: Raka">
+          </div>
+          <div class="field">
+            <label for="pf-full">Nama lengkap</label>
+            <input id="pf-full" name="fullName" type="text">
+          </div>
+          <div class="field">
+            <label for="pf-dob">Tanggal lahir</label>
+            <input id="pf-dob" name="birthDate" type="date">
+          </div>
+          <div class="field">
+            <label for="pf-gender">Jenis kelamin</label>
+            <select id="pf-gender" name="gender">
+              <option value="">Belum diisi</option>
+              <option value="P">Perempuan</option>
+              <option value="L">Laki-laki</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pf-blood">Golongan darah</label>
+            <input id="pf-blood" name="bloodType" type="text" placeholder="A / B / AB / O">
+          </div>
+          <div class="field">
+            <label for="pf-cloth">Ukuran baju</label>
+            <input id="pf-cloth" name="clothingSize" type="text" placeholder="Contoh: 3T">
+          </div>
+          <div class="field">
+            <label for="pf-shoe">Ukuran sepatu</label>
+            <input id="pf-shoe" name="shoeSize" type="text" placeholder="Contoh: 24">
+          </div>
+          <div class="field">
+            <label for="pf-diaper">Ukuran popok</label>
+            <input id="pf-diaper" name="diaperSize" type="text" placeholder="Contoh: XL">
+          </div>
+          <div class="field field-full">
+            <label for="pf-allergy">Catatan alergi</label>
+            <input id="pf-allergy" name="allergy" type="text" placeholder="Makanan, obat, atau tidak ada">
+          </div>
+          <div class="field field-full">
+            <label for="pf-clinic">Dokter, RS, atau posyandu</label>
+            <input id="pf-clinic" name="clinic" type="text">
+          </div>
+          <div class="field field-full">
+            <label for="pf-emergency">Kontak darurat</label>
+            <input id="pf-emergency" name="emergencyContact" type="text">
+          </div>
+          <div class="field field-full">
+            <label for="pf-notes">Catatan penting (makanan favorit, pantangan)</label>
+            <textarea id="pf-notes" name="notes"></textarea>
+          </div>
+          <p class="field-error field-full" id="profile-form-error" role="alert" hidden></p>
+        </form>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="profile-dialog">Batal</button>
+        <button type="submit" form="profile-form" class="btn btn-primary">Simpan profil</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Change Password Dialog -->
+  <dialog class="sheet" id="password-dialog" aria-labelledby="password-dialog-title">
+    <div class="sheet-inner">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="password-dialog-title">Ganti password lokal</h2>
+        <button type="button" class="icon-action" data-close-dialog="password-dialog" aria-label="Tutup ganti password">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <form id="password-form" class="form-grid" novalidate>
+          <div class="field field-full">
+            <label for="pw-cur">Password saat ini</label>
+            <input id="pw-cur" name="currentPw" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field field-full">
+            <label for="pw-new">Password baru (min. 4 karakter)</label>
+            <input id="pw-new" name="newPw" type="password" autocomplete="new-password" required>
+          </div>
+          <div class="field field-full">
+            <label for="pw-conf">Ulangi password baru</label>
+            <input id="pw-conf" name="confirmNewPw" type="password" autocomplete="new-password" required>
+          </div>
+          <p class="field-error field-full" id="password-form-error" role="alert" hidden></p>
+        </form>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="password-dialog">Batal</button>
+        <button type="submit" form="password-form" class="btn btn-primary">Simpan password baru</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Doctor Summary Preview Dialog -->
+  <dialog class="sheet" id="summary-dialog" aria-labelledby="summary-dialog-title">
+    <div class="sheet-inner">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="summary-dialog-title">Ringkasan 1 halaman untuk dokter</h2>
+        <button type="button" class="icon-action" data-close-dialog="summary-dialog" aria-label="Tutup ringkasan dokter">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="doctor-summary-content"></div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="summary-dialog">Tutup</button>
+        <button type="button" class="btn btn-primary" id="btn-print-summary">Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Photo Lightbox Dialog -->
+  <dialog class="sheet" id="photo-dialog" aria-labelledby="photo-dialog-title">
+    <div class="sheet-inner">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="photo-dialog-title">Foto momen</h2>
+        <button type="button" class="icon-action" data-close-dialog="photo-dialog" aria-label="Tutup foto">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="photo-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Reusable Confirmation Dialog -->
+  <dialog class="sheet" id="confirm-dialog" aria-labelledby="confirm-dialog-title">
+    <div class="sheet-inner">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="confirm-dialog-title">Konfirmasi</h2>
+        <button type="button" class="icon-action" data-close-dialog="confirm-dialog" aria-label="Tutup konfirmasi">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <p id="confirm-dialog-msg"></p>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary" data-close-dialog="confirm-dialog">Batal</button>
+        <button type="button" class="btn btn-danger" id="confirm-dialog-ok">Lanjutkan</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Printable 1-page Doctor Summary Sheet -->
+  <section class="print-sheet" id="print-sheet" aria-hidden="true"></section>
+
+  <!-- Toast with Animated SVG Checkmark -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <svg id="toast-check-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path class="toast-check-path" d="m5 12 4.5 4.5L19 7"/>
+    </svg>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Confetti Overlay (Milestone Age-Band Completion Only) -->
+  <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+
+  <script src="./data.js"></script>
+  <script src="./db.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
